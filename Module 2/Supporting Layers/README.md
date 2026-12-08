@@ -1,33 +1,24 @@
-# Supporting Layers — Untangle a Scattered Express API
+# Supporting Layers
 
-Refactor a working but messy `articles-api` into three supporting layers: `validators/`, `utils/`, and `config/`. Behaviour must not change.
+This Express API stores articles in memory. Routes compose validators, reusable helpers, and controller functions.
 
-## Quick Start
+## Quick start
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start the server:
-   ```bash
-   npm start
-   ```
-
-## Tasks
-
-The app currently has validation inline in routes and `process.env` read in several files. Reorganise it:
-
-1. `validators/article.validator.js` — move the inline `createArticle` / `updateArticle` chains here; import them in `routes/articles.js`.
-2. `utils/AppError.js`, `utils/asyncHandler.js`, `utils/validateRequest.js` — create these pure helpers (no imports from app layers).
-3. `config/index.js` — the **only** file that reads `process.env`; export `{ port, nodeEnv, jwtSecret, maxArticles }` with sane defaults.
-4. Update `app.js` and `services/articlesService.js` to import from `config` instead of reading `process.env`.
-5. Add `.env.example` (committed) listing every variable, and make sure `.env` is in `.gitignore`.
-
-See `question.md` for the full brief and testing examples.
-
-## Self-Audit
-
-After refactoring, this should return only `config/index.js`:
 ```bash
-grep -rn "process.env" . | grep -v node_modules
+npm install
+npm start
+```
+
+The server listens on port 3000 by default. To load local settings on Node.js 20.6 or later, copy `.env.example` to `.env` and run `node --env-file=.env app.js`.
+
+## Where the code lives
+
+- `validators/article.validator.js` exports the create and update validation chains.
+- `utils/` contains the shared application error, async wrapper, and validation result handler.
+- `config/index.js` reads environment variables. `.env.example` lists the available settings.
+
+Run the configuration audit from this directory. Every match should be in `config/index.js`.
+
+```bash
+grep -rn --exclude-dir=node_modules --exclude-dir=.git 'process[.]env' .
 ```
